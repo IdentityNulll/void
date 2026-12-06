@@ -50,7 +50,12 @@ export function Loader({ onDone }: { onDone: () => void }) {
       if (bar.current) bar.current.style.transform = `scaleX(${p})`
       if (word.current) word.current.textContent = words[Math.min(2, Math.floor(p * 3))]
       if (lin < 1) raf = requestAnimationFrame(tick)
-      else document.fonts.ready.then(finish)
+      else {
+        // Wait for the type if it is close, but never hold a visitor on a slow network:
+        // fonts swap in when they arrive, and the rooms re-measure themselves then.
+        document.fonts.ready.then(finish)
+        setTimeout(finish, 900)
+      }
     }
     raf = requestAnimationFrame(tick)
 
