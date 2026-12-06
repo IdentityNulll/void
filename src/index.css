@@ -1,0 +1,254 @@
+@import "tailwindcss";
+@import "@fontsource-variable/anybody/standard.css";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@theme {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-violet: #6038c8;
+  --color-lavender: #a99ad8;
+  --font-sans: "Anybody Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Instrument Serif", "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+:root {
+  --ink: #080808;
+  --paper: #f0f0ec;
+  --violet: #6038c8;
+  --lavender: #a99ad8;
+  --hair: color-mix(in srgb, var(--paper) 14%, transparent);
+  --hair-ink: color-mix(in srgb, var(--ink) 16%, transparent);
+  --slash: 62deg;
+  --gutter: clamp(14px, 1.6vw, 28px);
+  color-scheme: dark;
+}
+
+/* Type "void" anywhere and the exhibition swaps its ground. */
+html.inverted {
+  --ink: #f0f0ec;
+  --paper: #080808;
+  color-scheme: light;
+}
+
+html {
+  background: var(--ink);
+  color: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+  transition: background-color 0.6s ease, color 0.6s ease;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-mono);
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--violet);
+  color: #f0f0ec;
+}
+
+/* Hide the system cursor only where we draw our own. */
+@media (hover: hover) and (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* ---------- Type primitives ---------- */
+.mono {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.mono-sm {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+.display {
+  font-family: var(--font-sans);
+  font-variation-settings: "wdth" 100, "wght" 800;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+}
+.vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+.vertical-up {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.hollow {
+  color: transparent !important;
+  -webkit-text-stroke: var(--stroke-w, 1px) var(--stroke, var(--paper));
+}
+.stroke-violet { --stroke: var(--violet); }
+.stroke-lavender { --stroke: var(--lavender); }
+.stroke-dim { --stroke: color-mix(in srgb, var(--paper) 55%, transparent); }
+
+/* ---------- Grid guides ---------- */
+.guides {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  padding: 0 var(--gutter);
+  column-gap: var(--gutter);
+  pointer-events: none;
+}
+.guides > i {
+  border-left: 1px solid var(--hair);
+  border-right: 1px solid var(--hair);
+  opacity: 0.35;
+}
+.guides.on-paper > i {
+  border-color: var(--hair-ink);
+}
+
+/* ---------- Grain: static noise layer, nudged in steps (cheap) ---------- */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(5) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -4%); }
+  60% { transform: translate(-1%, 3%); }
+  80% { transform: translate(4%, 1%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ---------- Cursor ---------- */
+.cursor-dot,
+.cursor-ring,
+.cursor-label {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 200;
+  will-change: transform;
+}
+.cursor-dot {
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  background: #f0f0ec;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  mix-blend-mode: difference;
+}
+.cursor-ring > span {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #f0f0ec;
+  border-radius: 50%;
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.1, 1), border-radius 0.45s cubic-bezier(0.2, 0.9, 0.1, 1),
+    background-color 0.3s, opacity 0.3s;
+}
+.cursor-ring[data-state="hover"] > span {
+  transform: scale(2.3);
+  background: #f0f0ec;
+}
+.cursor-ring[data-state="cross"] > span {
+  border-radius: 0;
+  transform: scale(0.6) rotate(45deg);
+}
+.cursor-ring[data-state="lens"] > span {
+  transform: scale(5.2);
+  opacity: 0.5;
+}
+.cursor-ring[data-state="light"] > span,
+.cursor-ring[data-state="hidden"] > span {
+  opacity: 0;
+  transform: scale(0.2);
+}
+.cursor-ring[data-pressed="true"] > span {
+  transform: scale(0.7);
+}
+.cursor-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f0f0ec;
+  mix-blend-mode: difference;
+  white-space: nowrap;
+  padding: 0 0 0 18px;
+  margin-top: 14px;
+}
+
+/* ---------- Reveal wipe along the slash ---------- */
+.wipe {
+  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .grain {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Additions ---------- */
+:root {
+  --title-size: clamp(120px, 22.5vw, 440px);
+}
+@media (max-width: 760px) {
+  :root {
+    --title-size: 37vw;
+  }
+}
+
+@keyframes drip {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(200%); }
+}
+
+/* Ticket: a perforated top edge cut out of the paper. */
+.ticket {
+  -webkit-mask: radial-gradient(circle 4px at 7px 0, transparent 98%, #000) -7px 0 / 14px 100% repeat-x;
+  mask: radial-gradient(circle 4px at 7px 0, transparent 98%, #000) -7px 0 / 14px 100% repeat-x;
+}
